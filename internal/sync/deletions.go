@@ -81,13 +81,7 @@ func (s *Syncer) deletionRulesApply(relPath string) bool {
 		strings.HasPrefix(relPath, "_metadata/") || s.isExcluded(relPath) {
 		return false
 	}
-	for _, p := range s.syncPaths() {
-		p = filepath.ToSlash(filepath.Clean(p))
-		if relPath == p || strings.HasPrefix(relPath, p+"/") {
-			return true
-		}
-	}
-	return false
+	return underSyncPaths(relPath, s.syncPaths())
 }
 
 func (s *Syncer) planDeletions(remoteFiles map[string]storage.ObjectInfo, localFiles map[string]os.FileInfo, unknownTokens bool) deletionPlan {

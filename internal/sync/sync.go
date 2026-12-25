@@ -1127,6 +1127,10 @@ func (s *Syncer) buildRemoteMap(remoteObjects []storage.ObjectInfo) (remoteFiles
 		if s.isExcluded(localPath) {
 			continue
 		}
+		// Another machine may still sync paths that this one no longer does.
+		if !underSyncPaths(localPath, s.syncPaths()) {
+			continue
+		}
 		if existing, dup := remoteFiles[localPath]; dup {
 			// Prefer the canonical (normalized) key over a legacy duplicate
 			if existing.Key == s.remoteKey(localPath) {

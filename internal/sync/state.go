@@ -338,6 +338,16 @@ func GetLocalFiles(claudeDir string, syncPaths []string, excludeFn ...func(strin
 	return files, nil
 }
 
+func underSyncPaths(relPath string, syncPaths []string) bool {
+	for _, p := range syncPaths {
+		p = filepath.ToSlash(filepath.Clean(p))
+		if relPath == p || strings.HasPrefix(relPath, p+"/") {
+			return true
+		}
+	}
+	return false
+}
+
 type FileChange struct {
 	Path      string
 	Action    string // "add", "modify", "delete"
@@ -394,6 +404,10 @@ func (s *SyncState) DetectChanges(claudeDir string, syncPaths []string, excludeF
 		// MCP sync keeps its entry in this map but its source is ~/.claude.json,
 		// so it never has a file under claudeDir and must not read as deleted.
 		if strings.HasPrefix(relPath, "_external/") {
+			continue
+		}
+		// A path outside the sync paths was not looked at, so its absence says nothing.
+		if !underSyncPaths(relPath, syncPaths) {
 			continue
 		}
 		if _, exists := localFiles[relPath]; !exists {
